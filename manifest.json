@@ -1,0 +1,18 @@
+{
+  "name": "System",
+  "short_name": "System",
+  "description": "Real life RPG dashboard for fitness and self-improvement",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000a20",
+  "theme_color": "#0088ff",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.jpg",
+      "sizes": "any",
+      "type": "image/jpg"
+    }
+  ]
+}

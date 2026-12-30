@@ -1,0 +1,226 @@
+/* ============================================================
+   FOODS — nutrition database (per-unit, matching original data)
+   Loaded before script.js. Exposes:
+     FOODS  — array of food entries
+     findFood(query)   — fuzzy lookup by id, name, or partial name
+     searchFoods(query) — returns array of matching foods
+   Each entry shape:
+     { id, name, img, unitName, servingGrams,
+       nutrition:{ protein, carbs, fat, calories, sugar,
+                   fiber, sodium, potassium, calcium, iron },
+       tags:[...] }
+   Per-unit basis (1 slice, 1 egg, 1 packet, etc) — matches the
+   original data you supplied. Missing micro values are reasonable
+   estimates where not supplied; verify against labels if needed.
+   ============================================================ */
+
+const FOODS = [
+  { id:'brbread', name:'Blue Ribbon Bread', img:'blue_ribbon_bread.jpg',
+    unitName:'slice', servingGrams:28,
+    nutrition:{ protein:2.53, carbs:17.18, fat:0.65, calories:91.78, sugar:1.58,
+                fiber:0.9, sodium:170, potassium:35, calcium:30, iron:0.8 },
+    tags:['carb-heavy','processed'] },
+  { id:'pb', name:'Peanut Butter', img:'Peanut_Butter.jpg',
+    unitName:'tbsp', servingGrams:16,
+    nutrition:{ protein:3.7, carbs:0.5, fat:6.8, calories:89.52, sugar:2.5,
+                fiber:1.0, sodium:72, potassium:104, calcium:7, iron:0.3 },
+    tags:['high-fat','high-protein'] },
+  { id:'apricot_jam', name:'Jam (Apricot)', img:'apricot_jam.jpg',
+    unitName:'tbsp', servingGrams:20,
+    nutrition:{ protein:0.1, carbs:13.5, fat:0, calories:50, sugar:10,
+                fiber:0.4, sodium:4, potassium:15, calcium:3, iron:0.1 },
+    tags:['sugary','processed'] },
+  { id:'indomie', name:'Indomie Noodles', img:'indomie_noodles.png',
+    unitName:'packet', servingGrams:85,
+    nutrition:{ protein:8.2, carbs:44, fat:18.2, calories:396.5, sugar:5,
+                fiber:2, sodium:1100, potassium:150, calcium:20, iron:1.5 },
+    tags:['processed','high-fat','high-sodium'] },
+  { id:'patty', name:'Beef Patty (Cheap)', img:'Patty.png',
+    unitName:'patty', servingGrams:70,
+    nutrition:{ protein:9, carbs:1.5, fat:14, calories:130, sugar:0,
+                fiber:0.3, sodium:320, potassium:120, calcium:8, iron:1.2 },
+    tags:['high-fat','processed'] },
+  { id:'friedegg', name:'Fried Egg', img:'Fried_Egg.jpg',
+    unitName:'egg', servingGrams:50,
+    nutrition:{ protein:6, carbs:0.4, fat:7, calories:100, sugar:0.5,
+                fiber:0, sodium:170, potassium:70, calcium:28, iron:0.9 },
+    tags:['high-protein'] },
+  { id:'chickenlivers_1piece', name:'Chicken Liver', img:'Chicken_Liver.png',
+    unitName:'piece', servingGrams:40,
+    nutrition:{ protein:7.5, carbs:0.4, fat:2.7, calories:55, sugar:0.1,
+                fiber:0, sodium:70, potassium:120, calcium:5, iron:3.5 },
+    tags:['high-protein','iron-rich'] },
+  { id:'scrambledegg', name:'Scrambled Egg', img:'Scrambled_Egg.jpg',
+    unitName:'egg', servingGrams:60,
+    nutrition:{ protein:6, carbs:2, fat:9, calories:120, sugar:0.5,
+                fiber:0, sodium:180, potassium:75, calcium:30, iron:1.0 },
+    tags:['high-protein'] },
+  { id:'boiledegg', name:'Boiled Egg', img:'Boiled_Egg.jpg',
+    unitName:'egg', servingGrams:50,
+    nutrition:{ protein:6, carbs:0.4, fat:5, calories:70, sugar:0.5,
+                fiber:0, sodium:62, potassium:63, calcium:25, iron:0.9 },
+    tags:['high-protein'] },
+  { id:'chickendrumstick', name:'Chicken Drumstick', img:'Chicken_Drumstick.jpg',
+    unitName:'piece', servingGrams:120,
+    nutrition:{ protein:22, carbs:0, fat:9, calories:180, sugar:0,
+                fiber:0, sodium:90, potassium:250, calcium:12, iron:1.0 },
+    tags:['high-protein'] },
+  { id:'sardine', name:'Sardine', img:'Sardines.png',
+    unitName:'piece', servingGrams:30,
+    nutrition:{ protein:5.5, carbs:0.5, fat:3, calories:51, sugar:0,
+                fiber:0, sodium:110, potassium:110, calcium:115, iron:0.8 },
+    tags:['high-protein','calcium-rich'] },
+  { id:'mac_n_cheese', name:'Macaroni & Cheese', img:'macncheese.jpg',
+    unitName:'serving', servingGrams:200,
+    nutrition:{ protein:13, carbs:35, fat:3, calories:225, sugar:0,
+                fiber:1.5, sodium:480, potassium:120, calcium:120, iron:1.5 },
+    tags:['carb-heavy','processed'] },
+  { id:'samp_and_beans', name:'Samp & Beans', img:'Samp_and_Beans.png',
+    unitName:'serving', servingGrams:250,
+    nutrition:{ protein:12, carbs:53, fat:4, calories:310, sugar:2.5,
+                fiber:6, sodium:200, potassium:450, calcium:40, iron:2.5 },
+    tags:['carb-heavy','high-fiber'] },
+  { id:'lentil_soup', name:'Lentil Soup', img:'lentil_soup.png',
+    unitName:'serving', servingGrams:250,
+    nutrition:{ protein:9, carbs:30, fat:12, calories:280, sugar:5,
+                fiber:7, sodium:600, potassium:400, calcium:40, iron:2.5 },
+    tags:['high-fiber','high-protein'] },
+  { id:'lentils', name:'Lentils', img:'Lentils.jpg',
+    unitName:'serving', servingGrams:200,
+    nutrition:{ protein:9, carbs:20, fat:0.4, calories:115, sugar:1.8,
+                fiber:8, sodium:4, potassium:370, calcium:20, iron:3.3 },
+    tags:['high-fiber','high-protein'] },
+  { id:'spaghetti', name:'Spaghetti', img:'Spaghetti.jpg',
+    unitName:'serving', servingGrams:220,
+    nutrition:{ protein:8, carbs:43, fat:1.3, calories:220, sugar:0.8,
+                fiber:2.5, sodium:5, potassium:150, calcium:15, iron:1.5 },
+    tags:['carb-heavy','processed'] },
+  { id:'howe', name:'Howe Noodles', img:'howe_noodles.jpg',
+    unitName:'packet', servingGrams:85,
+    nutrition:{ protein:7.84, carbs:48.02, fat:10.57, calories:310.15, sugar:5,
+                fiber:2, sodium:700, potassium:150, calcium:20, iron:1.4 },
+    tags:['processed','high-fat','high-sodium'] },
+  { id:'luckynoodles', name:'Lucky Star Noodles', img:'LuckyStar_Noodles.jpeg',
+    unitName:'packet', servingGrams:60,
+    nutrition:{ protein:1.2, carbs:8, fat:3.5, calories:70, sugar:1.4,
+                fiber:0.5, sodium:350, potassium:40, calcium:10, iron:0.4 },
+    tags:['processed','high-fat'] },
+  { id:'vetkoek', name:'Vetkoek', img:'vetkoek.jpg',
+    unitName:'piece', servingGrams:100,
+    nutrition:{ protein:6.5, carbs:47.5, fat:13.5, calories:325, sugar:2,
+                fiber:1.5, sodium:380, potassium:110, calcium:30, iron:1.5 },
+    tags:['carb-heavy','high-fat','fried'] },
+  { id:'baloney', name:'Baloney', img:'baloney.jpg',
+    unitName:'slice', servingGrams:28,
+    nutrition:{ protein:6.5, carbs:2, fat:3.9, calories:65.96, sugar:0,
+                fiber:0, sodium:280, potassium:80, calcium:10, iron:0.4 },
+    tags:['processed','high-sodium','high-protein'] },
+  { id:'cheddar', name:'Cheddar Cheese', img:'Cheddar.jpg',
+    unitName:'slice', servingGrams:25,
+    nutrition:{ protein:6.3, carbs:0.4, fat:8, calories:100, sugar:0.1,
+                fiber:0, sodium:180, potassium:20, calcium:200, iron:0.2 },
+    tags:['high-fat','high-protein','calcium-rich'] },
+  { id:'honey_mustard', name:'Pretzels (Honey Mustard)', img:'honey_mustard.jpg',
+    unitName:'serving', servingGrams:30,
+    nutrition:{ protein:9.6, carbs:20.9, fat:3.5, calories:131.21, sugar:1.1,
+                fiber:1, sodium:400, potassium:110, calcium:15, iron:1.2 },
+    tags:['processed','carb-heavy'] },
+  { id:'brownbread', name:'Brown Bread (Sasko)', img:'brown_bread.jpg',
+    unitName:'slice', servingGrams:28,
+    nutrition:{ protein:3.45, carbs:13.58, fat:0.88, calories:86.16, sugar:1.18,
+                fiber:1.8, sodium:160, potassium:60, calcium:35, iron:0.9 },
+    tags:['carb-heavy','wholegrain'] },
+  { id:'fbbread', name:'Fresh Bake Bread', img:'fresh_bake_bread.jpg',
+    unitName:'slice', servingGrams:28,
+    nutrition:{ protein:2.73, carbs:16, fat:0.6, calories:81.33, sugar:1.58,
+                fiber:0.8, sodium:150, potassium:30, calcium:25, iron:0.7 },
+    tags:['carb-heavy','processed'] },
+  { id:'weetbix', name:'Weet-Bix', img:'weet-bix.jpg',
+    unitName:'biscuit', servingGrams:17,
+    nutrition:{ protein:2.5, carbs:12.5, fat:0.55, calories:70.7, sugar:0.6,
+                fiber:1.8, sodium:45, potassium:60, calcium:12, iron:0.8 },
+    tags:['carb-heavy','high-fiber'] },
+  { id:'avocado', name:'Avocado', img:'Avocado.jpg',
+    unitName:'half', servingGrams:100,
+    nutrition:{ protein:2, carbs:9, fat:15, calories:160, sugar:0.7,
+                fiber:6.7, sodium:7, potassium:485, calcium:12, iron:0.6 },
+    tags:['high-fat','high-fiber'] },
+  { id:'mealie_meal', name:'Mealie Meal (Crumbly)', img:'mealie_meal.jpg',
+    unitName:'serving', servingGrams:200,
+    nutrition:{ protein:1.8, carbs:26, fat:0.4, calories:110, sugar:0,
+                fiber:1.2, sodium:5, potassium:60, calcium:3, iron:0.4 },
+    tags:['carb-heavy'] },
+  { id:'rice', name:'Rice', img:'Rice.jpg',
+    unitName:'serving', servingGrams:150,
+    nutrition:{ protein:1.62, carbs:16.8, fat:0.18, calories:78, sugar:0,
+                fiber:0.4, sodium:1, potassium:35, calcium:10, iron:0.3 },
+    tags:['carb-heavy'] },
+  { id:'cabbage_cooked', name:'Cabbage', img:'cabbage.jpg',
+    unitName:'serving', servingGrams:100,
+    nutrition:{ protein:1.3, carbs:5.2, fat:0.1, calories:25, sugar:3,
+                fiber:2.5, sodium:18, potassium:170, calcium:40, iron:0.5 },
+    tags:['high-fiber'] },
+  { id:'roastedpotato', name:'Potato (Roasted)', img:'Roasted_Potato.jpg',
+    unitName:'potato', servingGrams:150,
+    nutrition:{ protein:1, carbs:10.5, fat:0.05, calories:47, sugar:0.5,
+                fiber:1.4, sodium:6, potassium:290, calcium:8, iron:0.6 },
+    tags:['carb-heavy'] },
+  { id:'friedchip', name:'Potato (Fried)', img:'Potato_Fried.jpg',
+    unitName:'piece', servingGrams:8,
+    nutrition:{ protein:0.1, carbs:1, fat:0, calories:5, sugar:0,
+                fiber:0.1, sodium:5, potassium:15, calcium:1, iron:0.03 },
+    tags:['fried','processed'] },
+  { id:'currypotato', name:'Potato (Curry)', img:'Potato_Curry.jpg',
+    unitName:'piece', servingGrams:30,
+    nutrition:{ protein:0.1, carbs:1, fat:0, calories:5, sugar:0,
+                fiber:0.1, sodium:10, potassium:15, calcium:1, iron:0.05 },
+    tags:['carb-heavy'] },
+  { id:'milk', name:'Milk', img:'Milk.jpg',
+    unitName:'spoon', servingGrams:5,
+    nutrition:{ protein:0.17, carbs:0.24, fat:0.18, calories:3.2, sugar:0.24,
+                fiber:0, sodium:2, potassium:8, calcium:6, iron:0.002 },
+    tags:['calcium-rich'] },
+  { id:'twizza', name:'Twizza (200ml)', img:'Twizza.jpg',
+    unitName:'glass', servingGrams:200,
+    nutrition:{ protein:0, carbs:0.8, fat:1, calories:0.03, sugar:7.2,
+                fiber:0, sodium:15, potassium:5, calcium:3, iron:0 },
+    tags:['sugary','processed'] },
+  { id:'scoreenergydrink', name:'Score Energy Drink (500ml)', img:'Score_Energy_Drink.jpg',
+    unitName:'can', servingGrams:500,
+    nutrition:{ protein:0, carbs:0, fat:0, calories:230, sugar:34,
+                fiber:0, sodium:200, potassium:50, calcium:0, iron:0 },
+    tags:['sugary','processed','energy-drink'] },
+  { id:'sugar', name:'Sugar', img:'Sugar.jpg',
+    unitName:'spoon', servingGrams:7,
+    nutrition:{ protein:0, carbs:0, fat:0, calories:16, sugar:7,
+                fiber:0, sodium:0, potassium:0, calcium:0, iron:0 },
+    tags:['sugary','processed'] }
+];
+
+/* Fuzzy lookup by id, exact name, or partial name. */
+function findFood(query){
+  const q = String(query||"").trim().toLowerCase();
+  if(!q) return null;
+  let hit = FOODS.find(f=>f.id===q);
+  if(hit) return hit;
+  hit = FOODS.find(f=>f.name.toLowerCase()===q);
+  if(hit) return hit;
+  hit = FOODS.find(f=>f.name.toLowerCase().includes(q));
+  if(hit) return hit;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  if(tokens.length){
+    hit = FOODS.find(f=>{
+      const n = f.name.toLowerCase();
+      return tokens.every(t=>n.includes(t));
+    });
+    if(hit) return hit;
+  }
+  return null;
+}
+
+/* All foods matching a query (for autocomplete lists). */
+function searchFoods(query){
+  const q = String(query||"").trim().toLowerCase();
+  if(!q) return FOODS.slice();
+  return FOODS.filter(f=>f.name.toLowerCase().includes(q) || f.id.includes(q));
+}
