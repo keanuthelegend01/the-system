@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050b16" />
+  <!-- Favicon -->
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+  <title>THE SYSTEM // Player Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- App B sounds (safe no-op if files missing) -->
+  <audio id="xpSound" src="xp-sound.mp3" preload="auto"></audio>
+  <audio id="levelUpSound" src="level-up-sound.mp3" preload="auto"></audio>
+  <audio id="rewardSound" src="xp-sound.mp3" preload="auto"></audio>
+  <audio id="cashSound" src="cash-sound.mp3" preload="auto"></audio>
+  <audio id="questCompleteSound" src="quest_complete_sound.mp3" preload="auto"></audio>
+  <audio id="systemSound" src="system_sound.mp3" preload="auto"></audio>
+  <audio id="notificationSound" src="notification_sound.mp3" preload="auto"></audio>
+
+  <svg class="avatar-defs" aria-hidden="true" focusable="false"><symbol id="player-art" viewBox="0 0 180 300"><defs><linearGradient id="coat" x1="0" x2="1"><stop stop-color="#102b52"/><stop offset=".55" stop-color="#1d5a8b"/><stop offset="1" stop-color="#09172d"/></linearGradient><linearGradient id="hair" x1="0" x2="1"><stop stop-color="#09101e"/><stop offset=".55" stop-color="#273d61"/><stop offset="1" stop-color="#080e1a"/></linearGradient></defs><ellipse cx="90" cy="286" rx="47" ry="8" fill="#00cfff" opacity=".22"/><path d="M61 105 Q44 120 38 158 L29 238 Q48 250 69 242 L77 166 L103 166 L111 242 Q134 250 151 238 L142 157 Q136 119 119 105Z" fill="url(#coat)" stroke="#54dcff" stroke-width="2"/><path d="M70 105 L90 128 L110 105 L119 151 L90 172 L61 151Z" fill="#071321" stroke="#4edcff" stroke-width="1.5"/><path d="M79 166 L75 254 L91 278 L104 254 L101 166Z" fill="#111b2b" stroke="#397fb0"/><path d="M76 252 L71 282 L94 282 L91 272 L87 252 M103 252 L108 282 L132 282 L124 272 L117 252Z" fill="#07111f" stroke="#4c9ac7"/><path d="M59 123 Q47 146 51 179 L61 207 L70 202 L68 159 L78 133Z M121 123 Q133 146 129 179 L119 207 L110 202 L112 159 L102 133Z" fill="#162b43" stroke="#54dcff" stroke-width="1.5"/><path d="M62 45 Q62 12 91 12 Q123 13 122 51 L117 87 Q110 111 91 113 Q69 108 62 84Z" fill="#d7a987" stroke="#f0c6a7" stroke-width="1.5"/><path d="M59 61 Q47 28 70 13 Q93 -1 119 16 Q137 31 120 67 L113 48 L101 34 L85 47 L69 42Z" fill="url(#hair)" stroke="#3b638f" stroke-width="2"/><path d="M65 57 Q78 49 88 57 M96 57 Q108 49 117 57" fill="none" stroke="#17253a" stroke-width="4"/><path d="M72 65 L85 65 M98 65 L111 65" stroke="#4ee5ff" stroke-width="3" stroke-linecap="round"/><path d="M90 66 L88 80 L96 82" fill="none" stroke="#a87565" stroke-width="1.5"/><path d="M83 91 Q91 96 100 90" fill="none" stroke="#8f4c51" stroke-width="2"/><path d="M64 108 L90 127 L116 108" fill="none" stroke="#00eaff" stroke-width="2"/><path d="M45 152 L32 214 M135 152 L148 214" stroke="#62eaff" stroke-width="2" opacity=".7"/><path d="M77 185 L90 202 L103 185" fill="none" stroke="#58e4ff" stroke-width="2"/><circle cx="90" cy="76" r="46" fill="none" stroke="#00dfff" stroke-width="1" opacity=".14"/></symbol></svg>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="scanlines"></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <section id="awakening" class="awakening">
+    <div class="awakening-grid"></div>
+    <div class="awakening-content">
+      <div class="system-mark">S Y S T E M <span>//</span> INITIALIZATION</div>
+      <div class="sigil"><div class="sigil-core">S</div><i></i><b></b></div>
+      <p class="eyebrow">UNREGISTERED PLAYER DETECTED</p>
+      <h1>THE WORLD<br><span>IS YOUR DUNGEON.</span></h1>
+      <p class="awakening-copy">Your potential is unmeasured. Your attributes are unverified.<br>The System is ready to begin recording your evolution.</p>
+      <button id="startGameBtn" class="btn btn-primary btn-awaken">START NEW GAME <span>↗</span></button>
+      <p class="tiny-note">LOCAL PLAYER PROFILE · YOUR DATA STAYS IN THIS BROWSER</p>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand"><div class="brand-icon">S</div><div><strong>THE SYSTEM</strong><small>PLAYER MANAGEMENT INTERFACE</small></div></div>
+      <div class="topbar-right">
+        <div class="system-status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+        <div class="currency-pill"><span>◆</span><strong id="headerPoints">0</strong><small>RP</small></div>
+        <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="player-mini">
+          <div class="avatar-frame"><div class="anime-avatar mini-avatar" id="sidebarAvatar" aria-label="Anime player avatar"><svg viewBox="0 0 180 300" role="img"><use href="#player-art"/></svg></div><span class="avatar-level" id="sidebarLevel">1</span></div>
+          <div class="player-mini-info"><strong id="sidebarName">PLAYER</strong><small id="sidebarRank">E-RANK</small></div>
+        </div>
+        <div class="nav-label">MAIN INTERFACE</div>
+        <nav id="sideNav" class="side-nav">
+          <button class="nav-item active" data-view="dashboard"><span>⌂</span> Overview</button>
+          <button class="nav-item" data-view="quests"><span>⚔</span> Quest Board <i id="questNavCount">0</i></button>
+          <button class="nav-item" data-view="nutrition"><span>✚</span> Nutrition</button>
+          <button class="nav-item" data-view="training"><span>◈</span> Training</button>
+          <button class="nav-item" data-view="attributes"><span>▥</span> Attributes</button>
+          <button class="nav-item" data-view="shop"><span>◇</span> Reward Shop</button>
+          <button class="nav-item" data-view="inventory"><span>▣</span> Inventory <i id="inventoryNavCount">0</i></button>
+          <button class="nav-item" data-view="achievements"><span>✧</span> Achievements</button>
+          <button class="nav-item" data-view="academic"><span>⌬</span> Academic Qualifier</button>
+          <button class="nav-item" data-view="history"><span>≋</span> Activity Log</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-quote">"THE ONLY WAY OUT<br>IS THROUGH."</div>
+          <button id="backupBtn" class="nav-item utility"><span>⇧</span> Export Save</button>
+          <button id="restoreBtn" class="nav-item utility"><span>⇩</span> Restore Save</button>
+          <input id="restoreInput" type="file" accept="application/json" hidden />
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <section id="view-dashboard" class="view active">
+          <div class="page-heading">
+            <div><p class="eyebrow">PLAYER STATUS // LIVE</p><h1>COMMAND <span>CENTER</span></h1><p class="subheading">Your current state. Your next objective. No illusions.</p></div>
+            <div class="date-chip" id="todayLabel"></div>
+          </div>
+          <div class="hero-grid">
+            <article class="panel player-panel">
+              <div class="panel-top"><span class="panel-kicker">PLAYER PROFILE</span><span class="rank-chip" id="rankChip">E-RANK</span></div>
+              <div class="player-identity">
+                <div class="avatar-large anime-avatar" id="mainAvatar" aria-label="Evolving anime player avatar"><svg viewBox="0 0 180 300" role="img"><use href="#player-art"/></svg><span class="avatar-aura"></span></div>
+                <div class="identity-copy"><p class="eyebrow">DESIGNATION</p><h2 id="mainName">PLAYER</h2><p id="playerTitle" class="muted">The Unawakened</p><button id="editProfileBtn" class="text-btn">EDIT PLAYER PROFILE ↗</button></div>
+              </div>
+              <div class="level-line"><div><span class="eyebrow">CURRENT LEVEL</span><strong id="levelNumber">LV. 1</strong></div><div class="xp-readout"><b id="xpCurrent">0</b> / <span id="xpNeeded">100</span> XP</div></div>
+              <div class="progress-track xp-track"><div id="xpBar" class="progress-fill"></div></div>
+              <div class="level-foot"><span id="xpPercent">0% TO NEXT LEVEL</span><span id="totalXp">TOTAL XP: 0</span></div>
+            </article>
+            <article class="panel power-panel">
+              <div class="panel-top"><span class="panel-kicker">COMBAT POWER</span><span class="live-tag">● TRACKED</span></div>
+              <div class="power-number" id="combatPower">000</div><p class="muted">COMPOSITE ATTRIBUTE INDEX</p>
+              <div class="power-divider"></div>
+              <div class="mini-stat-grid">
+                <div><small>QUESTS CLEARED</small><strong id="questsCleared">0</strong></div>
+                <div><small>STREAK</small><strong id="streakValue">0 <em>DAYS</em></strong></div>
+                <div><small>REWARD POINTS</small><strong id="pointsValue">0 <em>RP</em></strong></div>
+                <div><small>ACHIEVEMENTS</small><strong id="achievementValue">0</strong></div>
+              </div>
+            </article>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">PHYSICAL PROGRESSION // VISUAL RECORD</p><h2>AVATAR <span>EVOLUTION</span></h2></div><button id="logWeightBtn" class="btn btn-outline">＋ LOG WEIGHT</button></div>
+          <article class="panel evolution-panel"><div class="evolution-avatar-stage"><div class="evolution-rune">PLAYER MODEL // LIVE</div><div class="anime-avatar evolution-avatar" id="evolutionAvatar" aria-label="Anime character body model"><svg viewBox="0 0 180 300" role="img"><use href="#player-art"/></svg></div><div class="evolution-stage-label" id="avatarStage">BASELINE FORM · E-RANK</div></div><div class="evolution-data"><div class="evolution-metrics"><div><small>HEIGHT</small><strong id="bodyHeight">162.6 cm</strong></div><div><small>CURRENT MASS</small><strong id="bodyWeight">50 kg</strong></div><div><small>BMI (REFERENCE)</small><strong id="bodyBmi">16.7</strong></div><div><small>WEIGHT TREND</small><strong id="bodyTrend">BASELINE</strong></div></div><div class="evolution-note" id="avatarScienceNote">The character starts from your recorded baseline. Log body weight consistently; food entries and workouts provide context, but do not directly reveal body composition.</div><div class="evolution-track"><span>PHYSIQUE MODEL</span><div class="progress-track"><div class="progress-fill" id="avatarProgress"></div></div><small id="avatarProgressLabel">Baseline established · waiting for trend data</small></div></div></article>
+          <div class="section-heading"><div><p class="eyebrow">DAILY OPERATIONS</p><h2>MISSION <span>CONTROL</span></h2></div><button class="text-btn" data-goto="quests">VIEW ALL MISSIONS ↗</button></div>
+          <div class="dashboard-grid">
+            <article class="panel mission-panel"><div class="panel-top"><span class="panel-kicker">ACTIVE QUESTS</span><span id="dailyQuestCount" class="count-chip">0 ACTIVE</span></div><div id="dashboardQuests" class="compact-quests"></div></article>
+            <article class="panel nutrition-panel"><div class="panel-top"><span class="panel-kicker">NUTRITION STATUS</span><span class="live-tag">TODAY</span></div><div class="nutrition-summary"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="49"/><circle id="calorieRing" class="ring-value" cx="60" cy="60" r="49"/></svg><div class="ring-center"><strong id="calorieTotal">0</strong><small>KCAL</small></div></div><div class="macro-list"><div><span>Protein</span><b id="proteinTotal">0g</b></div><div><span>Water</span><b id="waterTotal">0L</b></div><div><span>Target</span><b id="calorieTarget">2,200</b></div></div></div><button class="btn btn-outline btn-full" data-goto="nutrition">OPEN NUTRITION LOG</button></article>
+            <article class="panel attributes-panel"><div class="panel-top"><span class="panel-kicker">ATTRIBUTE SNAPSHOT</span><span class="live-tag">5 CORE STATS</span></div><div id="dashboardAttributes" class="attribute-bars"></div><button class="text-btn" data-goto="attributes">MANAGE ATTRIBUTES ↗</button></article>
+            <article class="panel intelligence-panel"><div class="panel-top"><span class="panel-kicker">SYSTEM INTELLIGENCE</span><span class="ai-orb">✧</span></div><h3 id="systemInsightTitle">Awaiting player data.</h3><p id="systemInsight">Complete missions and log your actions. The System will identify your next bottleneck.</p><div class="insight-footer"><span class="status-dot"></span> ADAPTIVE MISSION ENGINE</div></article>
+          </div>
+          <!-- ===== SYSTEM v5 ADDITIONS: dashboard contradiction panel ===== -->
+          <div class="section-heading"><div><p class="eyebrow">SYSTEM INTEGRITY // CROSS-REFERENCE</p><h2>CONTRADICTION <span>DETECTOR</span></h2></div></div>
+          <article class="panel sys-contradiction-panel" id="contradictionPanel">
+            <div id="contradictionBanner" class="sys-contradiction-banner">
+              <div class="empty-state">No contradictions detected.</div>
+            </div>
+          </article>
+          <!-- ===== /SYSTEM v5 ADDITIONS: dashboard contradiction panel ===== -->
+          <div class="section-heading"><div><p class="eyebrow">RECENT EVENTS</p><h2>SYSTEM <span>FEED</span></h2></div><button class="text-btn" data-goto="history">FULL HISTORY ↗</button></div>
+          <article class="panel"><div id="dashboardActivity" class="activity-list"></div></article>
+        </section>
+
+        <section id="view-quests" class="view">
+          <div class="page-heading"><div><p class="eyebrow">OBJECTIVES // EXECUTION</p><h1>QUEST <span>BOARD</span></h1><p class="subheading">Complete real actions. Claim verified progress.</p></div><button id="addQuestBtn" class="btn btn-primary">＋ CREATE QUEST</button></div>
+          <div class="quest-summary-grid">
+            <div class="panel metric-panel"><small>AVAILABLE</small><strong id="availableQuests">0</strong></div>
+            <div class="panel metric-panel"><small>COMPLETED</small><strong id="completedQuests">0</strong></div>
+            <div class="panel metric-panel"><small>XP EARNED</small><strong id="questXpEarned">0</strong></div>
+            <div class="panel metric-panel"><small>RP EARNED</small><strong id="questRpEarned">0</strong></div>
+          </div>
+          <div class="filter-row" id="questCategoryFilter">
+            <button class="filter-btn active" data-cat-filter="all">ALL</button>
+            <button class="filter-btn" data-cat-filter="routine">ROUTINE</button>
+            <button class="filter-btn" data-cat-filter="health">HEALTH</button>
+            <button class="filter-btn" data-cat-filter="academic">ACADEMIC</button>
+            <button class="filter-btn" data-cat-filter="financial">MONEY</button>
+            <button class="filter-btn" data-cat-filter="life">LIFE</button>
+            <button class="filter-btn" data-cat-filter="special">SPECIAL</button>
+            <button class="filter-btn" data-cat-filter="custom">CUSTOM</button>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all">ALL</button>
+            <button class="filter-btn" data-filter="active">ACTIVE</button>
+            <button class="filter-btn" data-filter="completed">COMPLETED</button>
+          </div>
+          <div id="questList" class="quest-grid"></div>
+        </section>
+
+        <section id="view-nutrition" class="view">
+          <div class="page-heading"><div><p class="eyebrow">VITALITY // INPUT MANAGEMENT</p><h1>NUTRITION <span>PROTOCOL</span></h1><p class="subheading">Fuel is a resource. Track it accurately.</p></div><button id="addMealBtn" class="btn btn-primary">＋ LOG FOOD</button></div>
+          <div class="nutrition-dashboard">
+            <article class="panel calorie-panel"><div class="panel-top"><span class="panel-kicker">ENERGY INTAKE</span><span class="live-tag">DAILY</span></div><div class="calorie-big"><strong id="nutritionCalories">0</strong><span>kcal consumed</span></div><div class="progress-track"><div id="nutritionCalorieBar" class="progress-fill"></div></div><div class="target-line"><span>0</span><span>Target <b id="nutritionTargetText">2,200 kcal</b></span></div><button id="editTargetsBtn" class="text-btn">EDIT DAILY TARGETS ↗</button></article>
+            <article class="panel macro-panel"><div class="panel-top"><span class="panel-kicker">MACRO DISTRIBUTION</span></div><div id="macroRows"></div></article>
+          </div>
+          <div class="section-heading"><div><p class="eyebrow">HYDRATION</p><h2>WATER <span>INTAKE</span></h2></div><div class="water-count"><strong id="waterLitres">0.0</strong><span>/ <b id="waterGoal">3</b> L</span></div></div>
+          <article class="panel water-panel"><div id="waterCups" class="water-cups"></div><div class="water-actions"><button id="addWaterBtn" class="btn btn-outline">＋ ADD 200 ML</button><button id="removeWaterBtn" class="text-btn">REMOVE 200 ML</button></div></article>
+          <div class="section-heading"><div><p class="eyebrow">FOOD RECORD</p><h2>MEAL <span>HISTORY</span></h2></div></div><article class="panel"><div id="mealList" class="activity-list"></div></article>
+          <!-- ===== SYSTEM v5 ADDITIONS: nutrition intelligence panel ===== -->
+          <div class="section-heading"><div><p class="eyebrow">NUTRITION INTELLIGENCE</p><h2>FOOD <span>KNOWLEDGE</span></h2></div></div>
+          <article class="panel sys-knowledge-panel">
+            <div id="nutritionInsight" class="sys-insight-line">Awaiting meal data.</div>
+            <div id="nutritionTags" class="sys-tag-row"></div>
+            <div id="nutritionMicros" class="sys-micro-grid"></div>
+          </article>
+          <!-- ===== /SYSTEM v5 ADDITIONS: nutrition intelligence panel ===== -->
+        </section>
+
+        <section id="view-training" class="view">
+          <div class="page-heading"><div><p class="eyebrow">PHYSICAL DEVELOPMENT</p><h1>TRAINING <span>DIVISION</span></h1><p class="subheading">Record the work. Measure the adaptation.</p></div><button id="addWorkoutBtn" class="btn btn-primary">＋ LOG WORKOUT</button></div>
+          <div class="quest-summary-grid"><div class="panel metric-panel"><small>WORKOUTS LOGGED</small><strong id="workoutCount">0</strong></div><div class="panel metric-panel"><small>TRAINING MINUTES</small><strong id="trainingMinutes">0</strong></div><div class="panel metric-panel"><small>THIS WEEK</small><strong id="weeklyWorkouts">0</strong></div><div class="panel metric-panel"><small>TRAINING XP</small><strong id="trainingXp">0</strong></div></div>
+          <div class="section-heading"><div><p class="eyebrow">RECENT SESSIONS</p><h2>TRAINING <span>RECORD</span></h2></div></div><article class="panel"><div id="workoutList" class="activity-list"></div></article>
+          <!-- ===== SYSTEM v5 ADDITIONS: muscle-group body model panel ===== -->
+          <div class="section-heading"><div><p class="eyebrow">BODY MODEL // MUSCLE GROUP LOAD</p><h2>PHYSIQUE <span>MAP</span></h2></div></div>
+          <article class="panel sys-muscle-panel">
+            <div id="muscleGrid" class="sys-muscle-grid"></div>
+            <div id="derivedAgility" class="sys-derived-line"></div>
+          </article>
+          <!-- ===== /SYSTEM v5 ADDITIONS: muscle-group body model panel ===== -->
+        </section>
+
+        <section id="view-attributes" class="view">
+          <div class="page-heading"><div><p class="eyebrow">PLAYER DEVELOPMENT // CHARACTER SHEET</p><h1>CORE <span>ATTRIBUTES</span></h1><p class="subheading">Stats rise through recorded behavior, not wishful thinking.</p></div></div>
+          <div id="attributeDetailGrid" class="attribute-detail-grid"></div>
+          <article class="panel attribute-note"><span class="ai-orb">✧</span><div><h3>ATTRIBUTE INTEGRITY</h3><p>Attribute values are player-managed indicators. Log evidence and review trends; the System does not claim to objectively measure intelligence, strength or health.</p></div></article>
+          <!-- ===== SYSTEM v5 ADDITIONS: hygiene / appearance model panel ===== -->
+          <div class="section-heading"><div><p class="eyebrow">BODY // HYGIENE STATE</p><h2>APPEARANCE <span>MODEL</span></h2></div></div>
+          <article class="panel sys-hygiene-panel">
+            <div class="sys-appearance-line">
+              <span>APPEARANCE INDEX</span>
+              <strong id="appearanceIndex">—</strong>
+            </div>
+            <div class="sys-cleanliness-line">
+              <span>CLEANLINESS SCORE</span>
+              <strong id="cleanlinessScore">—</strong>
+            </div>
+            <div id="hygieneGrid" class="sys-hygiene-grid"></div>
+            <div id="hygieneWarning" class="sys-warning-line"></div>
+          </article>
+          <!-- ===== /SYSTEM v5 ADDITIONS: hygiene / appearance model panel ===== -->
+        </section>
+
+                <section id="view-shop" class="view">
+          <div class="page-heading"><div><p class="eyebrow">REWARD EXCHANGE // PLAYER ECONOMY</p><h1>REWARD <span>SHOP</span></h1><p class="subheading">Earn points through quests. Spend them intentionally.</p></div><div class="shop-balance">◆ <strong id="shopPoints">0</strong> <small>REWARD POINTS</small></div></div>
+          <div class="shop-rule"><b>ECONOMY RULE</b><span>XP = progression. RP = purchasing power. Purchases cost RP and never grant XP.</span></div>
+          <div class="section-heading"><div><p class="eyebrow">AVAILABLE REWARDS</p><h2>EXCHANGE <span>CATALOGUE</span></h2></div><button id="addRewardBtn" class="text-btn">＋ ADD CUSTOM REWARD</button></div>
+          <div id="shopGrid" class="shop-grid"></div>
+
+          <div class="section-heading"><div><p class="eyebrow">ACTIVE EFFECTS</p><h2>BUFF <span>&amp; DEBUFF BAR</span></h2></div></div>
+          <article class="panel sys-buff-panel">
+            <div id="buffBar" class="sys-buff-bar">
+              <div class="empty-state">No active buffs or debuffs.</div>
+            </div>
+          </article>
+
+          <div class="section-heading"><div><p class="eyebrow">USAGE ANALYTICS // LAST 7 DAYS</p><h2>MOST <span>USED</span></h2></div></div>
+          <article class="panel usage-panel">
+            <p class="usage-sub" id="rewardUsageCount">NO USE IN LAST 7 DAYS</p>
+            <div id="rewardUsageList" class="usage-list">
+              <div class="empty-state">No rewards used in the last 7 days.</div>
+            </div>
+          </article>
+
+          <div class="section-heading"><div><p class="eyebrow">TRANSACTION RECORD</p><h2>REWARD <span>HISTORY</span></h2></div></div><article class="panel"><div id="purchaseHistory" class="activity-list"></div></article>
+        </section>
+    
+
+        <!-- ===== INVENTORY VIEW (v5.2) ===== -->
+        <section id="view-inventory" class="view">
+          <div class="page-heading"><div><p class="eyebrow">BANKED LEFTOVERS // CARRY-OVER POOL</p><h1>INVENTORY <span>VAULT</span></h1><p class="subheading">Unused daily-reset uses are banked here instead of vanishing. They cost the same RP, never expire, and never touch cooldowns or daily limits.</p></div><div class="shop-balance">◆ <strong id="inventoryPoints">0</strong> <small>REWARD POINTS</small></div></div>
+          <div class="shop-rule"><b>BANKING RULE</b><span>At each daily reset, any unused uses of a daily-reset reward are moved here automatically. Using a banked use costs the same RP as the shop item, applies the same debuff, and does not consume today's limit or trigger a cooldown.</span></div>
+          <div class="section-heading"><div><p class="eyebrow">BANKED USES</p><h2>INVENTORY <span>CATALOGUE</span></h2></div><button class="text-btn" data-goto="shop">GO TO REWARD SHOP ↗</button></div>
+          <div id="inventoryGrid" class="inventory-grid"></div>
+        </section>
+        <!-- ===== /INVENTORY VIEW (v5.2) ===== -->
+
+        <section id="view-achievements" class="view">
+          <div class="page-heading"><div><p class="eyebrow">MILESTONES // PERMANENT RECORD</p><h1>ACHIEVEMENT <span>VAULT</span></h1><p class="subheading">Milestones are unlocked through completed actions.</p></div></div>
+          <div id="achievementGrid" class="achievement-grid"></div>
+        </section>
+
+        <section id="view-academic" class="view">
+          <div class="page-heading"><div><p class="eyebrow">INTELLIGENCE TRACKER // ACADEMIC PERFORMANCE</p><h1>ACADEMIC <span>QUALIFIER</span></h1><p class="subheading">Your original AS tracker, retained as a dedicated System module.</p></div><div class="heading-actions"><button id="addFurtherSubjectBtn" class="btn btn-outline">＋ ADD FURTHER EDUCATION</button><button id="editAcademicBtn" class="btn btn-primary">✎ EDIT MARKS</button></div></div>
+          <article class="panel academic-intel"><div class="panel-top"><span class="panel-kicker">OVERALL INTELLIGENCE INDEX</span><span class="rank-chip" id="academicRank">ACADEMIC PROFILE</span></div><div class="academic-meter-label"><span>Combined subject average</span><strong id="academicAverage">0%</strong></div><div class="progress-track"><div class="progress-fill" id="academicMeter"></div></div><div class="academic-kpis"><div><small>TOTAL SUBJECTS</small><strong id="academicSubjectCount">0</strong></div><div><small>HIGH SCHOOL AS</small><strong id="academicHsAS">0</strong></div><div><small>FURTHER EDUCATION AS</small><strong id="academicFeAS">0</strong></div><div><small>ALL SUBJECTS AS</small><strong id="academicTotalAS">0</strong></div><div><small>BEST SUBJECT</small><strong id="academicBestSubject">—</strong></div><div><small>IMPROVEMENT NEEDED</small><strong id="academicImprovement">0%</strong></div></div></article>
+          <div class="academic-columns"><article class="panel"><div class="panel-top"><span class="panel-kicker">HIGH SCHOOL SUBJECTS</span><span class="count-chip">MATRIC RECORD</span></div><div id="academicHighSchool" class="academic-subject-list"></div><div class="academic-foot"><span>SECTION INTELLIGENCE</span><strong id="academicHsAverage">0%</strong></div></article><article class="panel"><div class="panel-top"><span class="panel-kicker">FURTHER EDUCATION</span><span class="count-chip">N4–N6 / OTHER</span></div><div id="academicFurther" class="academic-subject-list"></div><div class="academic-foot"><span>SECTION INTELLIGENCE</span><strong id="academicFeAverage">0%</strong></div></article></div>
+          <div class="section-heading"><div><p class="eyebrow">PATHWAY ANALYSIS</p><h2>COURSE <span>UNLOCKS</span></h2></div><span class="rank-chip" id="qualifierAS">0 AS</span></div><div id="academicCourses" class="academic-course-grid"></div>
+          <p class="academic-disclaimer">Important: the course and bursary thresholds below are the custom example requirements from your original code. They are not verified current admission rules. Confirm requirements with each institution or funder.</p>
+        </section>
+
+        <section id="view-history" class="view">
+          <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL // PLAYER ACTIONS</p><h1>SYSTEM <span>HISTORY</span></h1><p class="subheading">A record of what actually happened.</p></div><button id="clearHistoryBtn" class="btn btn-outline">CLEAR LOG</button></div>
+          <article class="panel"><div id="fullActivity" class="activity-list"></div></article>
+        </section>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="mobileNav"><button class="active" data-view="dashboard">⌂<small>HOME</small></button><button data-view="quests">⚔<small>QUESTS</small></button><button data-view="nutrition">✚<small>FUEL</small></button><button data-view="training">◈<small>TRAIN</small></button><button data-view="inventory">▣<small>BANK</small></button><button data-view="shop">◇<small>SHOP</small></button></nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal panel"><div class="modal-header"><div><p class="eyebrow">SYSTEM INPUT</p><h2 id="modalTitle">NEW ENTRY</h2></div><button id="modalClose" class="icon-btn">✕</button></div><div id="modalBody"></div></div></div>
+  <!-- FOOD_IMG_PREFIX: if your food images live in a subfolder (e.g. ./img/), change the base used in foods.js. The HTML here does not reference image paths directly. -->
+  <script src="foods.js"></script>
+<script src="core.js"></script>
+<script src="quests.js"></script>
+<script src="rewards.js"></script>
+<script src="workouts.js"></script>
+<script src="academics.js"></script>
+<script src="ui.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>
